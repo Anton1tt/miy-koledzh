@@ -1,7 +1,4 @@
--- =====================================================================
--- МОДУЛЬ 2. БАЗИ ДАНИХ — SQLite 3 (виконувана версія для локальної перевірки)
--- Варіант 4: Система управління студентською діяльністю («Мій коледж»)
--- =====================================================================
+-- База даних my_college_db (SQLite 3)
 
 PRAGMA foreign_keys = ON;
 
@@ -168,10 +165,10 @@ CREATE TABLE audit_log (
     changed_at      TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
--- Тема 4: ALTER TABLE
+-- Модифікація таблиці schedule
 ALTER TABLE schedule ADD COLUMN academic_year TEXT NOT NULL DEFAULT '2026/2027';
 
--- Тема 5: INSERT INTO
+-- Початкове наповнення таблиць
 INSERT INTO structural_divisions (name, short_name, head_name, building_room, phone, email, description) VALUES
 ('Циклова комісія комп''ютерних наук', 'ЦК КН', 'Мельник Олена Вікторівна', 'Корп. 1, ауд. 304', '+38 (044) 236-48-01', 'ck.kn@kfcte.edu.ua', 'Підготовка фахівців із комп''ютерних наук та інженерії програмного забезпечення.'),
 ('Циклова комісія економіки і підприємництва', 'ЦК ЕП', 'Бондаренко Ірина Василівна', 'Корп. 1, ауд. 210', '+38 (044) 236-48-02', 'ck.ep@kfcte.edu.ua', 'Фінансова аналітика, банківська справа, облік і оподаткування.'),
@@ -287,7 +284,7 @@ INSERT INTO learning_materials (discipline_id, teacher_id, title, material_type,
 (8, 6, 'Збірник ситуаційних задач із трудового права', 'Тест', '/materials/law-cases.pdf', '2026-11-10', 73),
 (10, 8, 'IT English: Vocabulary for Software Developers', 'Методичні рекомендації', '/materials/it-english.pdf', '2026-09-28', 152);
 
--- Тема 11: VIEW
+-- Представлення (VIEW)
 DROP VIEW IF EXISTS v_student_gpa;
 CREATE VIEW v_student_gpa AS
 SELECT s.student_id,
@@ -325,13 +322,13 @@ INNER JOIN disciplines AS d ON sc.discipline_id = d.discipline_id
 INNER JOIN teachers AS t ON sc.teacher_id = t.teacher_id
 INNER JOIN classrooms AS c ON sc.classroom_id = c.classroom_id;
 
--- Тема 13: INDEXES
+-- Індекси
 CREATE INDEX idx_students_group ON students(group_id);
 CREATE INDEX idx_students_lastname ON students(last_name);
 CREATE INDEX idx_grades_student_discipline ON grades(student_id, discipline_id);
 CREATE INDEX idx_schedule_group_day ON schedule(group_id, day_of_week, lesson_number);
 
--- Тема 14: TRIGGERS
+-- Тригери аудиту
 CREATE TRIGGER trg_grades_after_insert
 AFTER INSERT ON grades
 FOR EACH ROW

@@ -1,14 +1,6 @@
--- =====================================================================
--- МОДУЛЬ 2. БАЗИ ДАНИХ (SQL) — MySQL 8.0
--- Варіант 4: Система управління студентською діяльністю («Мій коледж»)
--- Київський фаховий коледж цифрових технологій та економіки
--- Виконав: Задоя Антон Дмитрович, група КН-41, спец. 122 «Комп'ютерні науки»
--- =====================================================================
+-- База даних my_college_db (MySQL 8.0, 3НФ)
 
--- ---------------------------------------------------------------------
--- ТЕМА 3. СТВОРЕННЯ СТРУКТУРИ БАЗИ ДАНИХ ТА ТАБЛИЦЬ (DDL)
--- Нормалізована схема у 3-й нормальній формі (3НФ), 11 таблиць
--- ---------------------------------------------------------------------
+-- Створення таблиць
 
 DROP DATABASE IF EXISTS my_college_db;
 CREATE DATABASE my_college_db
@@ -191,7 +183,7 @@ CREATE TABLE learning_materials (
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 11. Журнал аудиту (для роботи тригерів, Тема 14)
+-- 11. Журнал аудиту
 CREATE TABLE audit_log (
     log_id          INT AUTO_INCREMENT PRIMARY KEY,
     table_name      VARCHAR(60)  NOT NULL,
@@ -202,16 +194,12 @@ CREATE TABLE audit_log (
     changed_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- ТЕМА 4. НОРМАЛІЗАЦІЯ СТРУКТУРИ (приклади DDL ALTER TABLE)
--- ---------------------------------------------------------------------
+-- Додавання поля навчального року
 -- Додавання навчального року до розкладу без порушення 3НФ
 ALTER TABLE schedule
     ADD COLUMN academic_year VARCHAR(15) NOT NULL DEFAULT '2026/2027';
 
--- ---------------------------------------------------------------------
--- ТЕМА 5. НАПОВНЕННЯ БАЗИ ДАНИХ ТЕСТОВИМИ ДАНИМИ (DML INSERT INTO)
--- ---------------------------------------------------------------------
+-- Початкове наповнення таблиць
 
 INSERT INTO structural_divisions (name, short_name, head_name, building_room, phone, email, description) VALUES
 ('Циклова комісія комп''ютерних наук', 'ЦК КН', 'Мельник Олена Вікторівна', 'Корп. 1, ауд. 304', '+38 (044) 236-48-01', 'ck.kn@kfcte.edu.ua', 'Підготовка фахівців із комп''ютерних наук та інженерії програмного забезпечення.'),
@@ -328,9 +316,7 @@ INSERT INTO learning_materials (discipline_id, teacher_id, title, material_type,
 (8, 6, 'Збірник ситуаційних задач із трудового права', 'Тест', '/materials/law-cases.pdf', '2026-11-10', 73),
 (10, 8, 'IT English: Vocabulary for Software Developers', 'Методичні рекомендації', '/materials/it-english.pdf', '2026-09-28', 152);
 
--- ---------------------------------------------------------------------
--- ТЕМА 6. ПРОСТІ ВИБІРКОВІ ЗАПИТИ (SELECT, WHERE, ORDER BY, AND/OR/NOT)
--- ---------------------------------------------------------------------
+-- Базові вибірки SELECT
 
 -- 6.1 Активні студенти денної форми навчання, впорядковані за прізвищем
 SELECT student_card_no, last_name, first_name, study_form, status
@@ -350,9 +336,7 @@ FROM classrooms
 WHERE NOT (room_type = 'Лекційна')
 ORDER BY capacity DESC;
 
--- ---------------------------------------------------------------------
--- ТЕМА 7. СКЛАДНІ ВИБІРКИ (LIKE, BETWEEN, IN, вкладені умови)
--- ---------------------------------------------------------------------
+-- Фільтрація LIKE, BETWEEN, IN
 
 -- 7.1 Пошук навчальних матеріалів за шаблоном (LIKE)
 SELECT title, material_type, downloads_count
@@ -378,9 +362,7 @@ FROM grades
 WHERE (work_type IN ('Екзамен', 'Практика') AND score >= 90)
    OR (work_type = 'Модульний контроль' AND score BETWEEN 85 AND 95);
 
--- ---------------------------------------------------------------------
--- ТЕМА 8. ОБ'ЄДНАННЯ ТАБЛИЦЬ (INNER JOIN, LEFT JOIN, RIGHT JOIN)
--- ---------------------------------------------------------------------
+-- Об'єднання таблиць (JOIN)
 
 -- 8.1 INNER JOIN: студенти та їхні академічні групи + спеціальності
 SELECT s.student_card_no,
@@ -432,9 +414,7 @@ INNER JOIN classrooms AS c ON sc.classroom_id = c.classroom_id
 WHERE g.group_code = 'КН-41'
 ORDER BY sc.day_of_week, sc.lesson_number;
 
--- ---------------------------------------------------------------------
--- ТЕМА 9. ГРУПУВАННЯ ТА АГРЕГАТНІ ФУНКЦІЇ (GROUP BY, HAVING)
--- ---------------------------------------------------------------------
+-- Групування та агрегація (GROUP BY, HAVING)
 
 -- 9.1 Аналітика успішності по дисциплінах
 SELECT d.code,
@@ -469,9 +449,7 @@ FROM learning_materials
 GROUP BY material_type
 ORDER BY total_downloads DESC;
 
--- ---------------------------------------------------------------------
--- ТЕМА 10. МОДИФІКАЦІЯ ТА ВИДАЛЕННЯ ДАНИХ (UPDATE, DELETE, ALTER)
--- ---------------------------------------------------------------------
+-- Оновлення та видалення даних
 
 -- Оновлення кількості завантажень матеріалу
 UPDATE learning_materials
@@ -496,9 +474,7 @@ FROM learning_materials
 ORDER BY downloads_count DESC
 LIMIT 5;
 
--- ---------------------------------------------------------------------
--- ТЕМА 11. СТВОРЕННЯ ПРЕДСТАВЛЕНЬ (CREATE VIEW)
--- ---------------------------------------------------------------------
+-- Представлення (VIEW)
 
 CREATE OR REPLACE VIEW v_student_gpa AS
 SELECT s.student_id,
@@ -539,9 +515,7 @@ INNER JOIN classrooms AS c ON sc.classroom_id = c.classroom_id;
 SELECT * FROM v_student_gpa ORDER BY avg_score DESC;
 SELECT * FROM v_group_schedule WHERE group_code = 'КН-41' ORDER BY day_of_week, lesson_number;
 
--- ---------------------------------------------------------------------
--- ТЕМА 12. ПІДЗАПИТИ (SUBQUERIES: WHERE, SELECT, FROM)
--- ---------------------------------------------------------------------
+-- Підзапити (Subqueries)
 
 -- 12.1 Підзапит у WHERE: студенти, які мають оцінку вище середньої по коледжу
 SELECT DISTINCT s.student_card_no,
@@ -577,9 +551,7 @@ FROM (
 WHERE sub.group_avg >= 82
 ORDER BY sub.group_avg DESC;
 
--- ---------------------------------------------------------------------
--- ТЕМА 13. ІНДЕКСИ ТА ЦІЛІСНІСТЬ ДАНИХ (CREATE INDEX, CONSTRAINTS)
--- ---------------------------------------------------------------------
+-- Індекси та обмеження цілісності
 
 CREATE INDEX idx_students_group ON students(group_id);
 CREATE INDEX idx_students_lastname ON students(last_name);
@@ -594,9 +566,7 @@ CREATE INDEX idx_schedule_group_day ON schedule(group_id, day_of_week, lesson_nu
 --    INSERT INTO students (student_card_no, last_name, first_name, birth_date, email, group_id, enrollment_date)
 --    VALUES ('КН23-0041', 'Тест', 'Студент', '2007-01-01', 'dup@student.kfcte.edu.ua', 1, '2023-09-01');
 
--- ---------------------------------------------------------------------
--- ТЕМА 14. ТРИГЕРИ (AFTER INSERT, AFTER UPDATE)
--- ---------------------------------------------------------------------
+-- Тригери аудиту
 
 DELIMITER $$
 
