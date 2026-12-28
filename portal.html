@@ -93,6 +93,7 @@
                   <option value="3">Середа</option>
                   <option value="4">Четвер</option>
                   <option value="5">П’ятниця</option>
+                  <option value="6">Субота</option>
                 </select>
               </div>
               <div class="field-inline">
@@ -103,16 +104,20 @@
                   <option value="Лабораторна">Лабораторна</option>
                   <option value="Практична">Практична</option>
                   <option value="Семінарська">Семінарська</option>
+                  <option value="Консультація">Консультація</option>
                 </select>
               </div>
             </div>
-            <div style="font-size:.9rem;color:var(--muted);">Знайдено пар: <strong id="sch-count" style="color:var(--primary);">0</strong></div>
+            <div style="display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;">
+              <div style="font-size:.9rem;color:var(--muted);">Знайдено пар: <strong id="sch-count" style="color:var(--primary);">0</strong></div>
+              <button id="open-add-schedule" class="btn btn-primary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Додати пару</button>
+            </div>
           </div>
           <div class="table-card">
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
-                  <tr><th>День / Час</th><th>Група</th><th>Дисципліна</th><th>Тип</th><th>Викладач</th><th>Аудиторія</th></tr>
+                  <tr><th>День / Час</th><th>Група</th><th>Дисципліна</th><th>Тип</th><th>Викладач</th><th>Аудиторія</th><th style="text-align:right;">Дія</th></tr>
                 </thead>
                 <tbody id="schedule-tbody"></tbody>
               </table>
@@ -210,6 +215,9 @@
                 </select>
               </div>
             </div>
+            <div style="display:flex;gap:.55rem;flex-wrap:wrap;">
+              <button id="open-add-material" class="btn btn-primary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Додати матеріал</button>
+            </div>
           </div>
           <div id="materials-grid" class="grid-2"></div>
         </div>
@@ -218,7 +226,7 @@
         <div id="tab-db" class="tab-panel" role="tabpanel">
           <div class="content-box">
             <h2>Реляційна база даних <code>my_college_db</code> (PostgreSQL, 3НФ)</h2>
-            <p>Портал працює зі спільною хмарною реляційною базою даних через серверні функції REST API (<code>/api/portal</code>, <code>/api/grades</code>, <code>/api/materials</code>, <code>/api/contact</code>). Довідники <code>specialties</code> і <code>classrooms</code> винесено окремо для дотримання третьої нормальної форми.</p>
+            <p>Портал працює зі спільною хмарною реляційною базою даних через серверні функції REST API (<code>/api/portal</code>, <code>/api/schedule</code>, <code>/api/grades</code>, <code>/api/materials</code>, <code>/api/contact</code>). Довідники <code>specialties</code> і <code>classrooms</code> винесено окремо для дотримання третьої нормальної форми.</p>
             <div class="grid-3" style="margin-top:1.25rem;">
               <div class="meta-tile"><small>Таблиць у схемі</small><strong>12 (11 основних + звернення)</strong></div>
               <div class="meta-tile"><small>Представлення (VIEW)</small><strong>v_student_gpa, v_group_schedule</strong></div>
@@ -250,7 +258,7 @@
 
           <div class="content-box" style="margin-bottom:1rem;">
             <h3 style="margin-bottom:.35rem;">Журнал аудиту змін (<code>audit_log</code>)</h3>
-            <p style="color:var(--muted);margin-bottom:0;">Останні події, зафіксовані тригером PostgreSQL <code>trg_grades_audit</code> під час додавання, редагування чи видалення оцінок.</p>
+            <p style="color:var(--muted);margin-bottom:0;">Останні події під час додавання, редагування чи видалення оцінок, пар у розкладі та навчальних матеріалів.</p>
           </div>
           <div class="table-card">
             <div class="table-scroll">
@@ -403,9 +411,184 @@
         <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
       </div>
       <p id="mat-modal-body"></p>
+      <p id="mat-modal-link-wrap" style="display:none;margin-top:.65rem;"><a id="mat-modal-link" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">Відкрити ресурс</a></p>
       <p id="mat-modal-note" style="font-size:.86rem;color:var(--muted);">Лічильник переглядів синхронізується з базою даних коледжу.</p>
       <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
         <button class="btn btn-primary btn-sm" type="button" data-close-modal>Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-schedule-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-schedule-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="add-schedule-title">Додати пару в розклад</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <form id="add-schedule-form" novalidate>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="new-sch-group">Група</label>
+            <select id="new-sch-group">
+              <option>КН-41</option><option>КН-31</option><option>ІПЗ-41</option><option>ФБС-31</option><option>ОБ-21</option><option>ПР-41</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-sch-day">День тижня</label>
+            <select id="new-sch-day">
+              <option value="1">Понеділок</option>
+              <option value="2">Вівторок</option>
+              <option value="3">Середа</option>
+              <option value="4">Четвер</option>
+              <option value="5">П’ятниця</option>
+              <option value="6">Субота</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="new-sch-pair">Номер пари</label>
+            <select id="new-sch-pair">
+              <option value="1">1 пара (08:30–09:50)</option>
+              <option value="2">2 пара (10:05–11:25)</option>
+              <option value="3">3 пара (11:55–13:15)</option>
+              <option value="4">4 пара (13:30–14:50)</option>
+              <option value="5">5 пара (15:05–16:25)</option>
+              <option value="6">6 пара (16:40–18:00)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-sch-type">Тип заняття</label>
+            <select id="new-sch-type">
+              <option>Лекція</option>
+              <option>Практична</option>
+              <option>Лабораторна</option>
+              <option>Семінарська</option>
+              <option>Консультація</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="new-sch-discipline">Дисципліна</label>
+          <select id="new-sch-discipline">
+            <option>Веб-технології та веб-дизайн</option>
+            <option>Бази даних та SQL</option>
+            <option>Проєктування автоматизованих систем</option>
+            <option>Об'єктно-орієнтоване програмування</option>
+            <option>Операційні системи та мережі</option>
+            <option>Фінансова аналітика та банківська справа</option>
+            <option>Бухгалтерський облік і аудит</option>
+            <option>Господарське та трудове право</option>
+            <option>Юридична клініка (практикум)</option>
+            <option>Англійська мова за професійним спрямуванням</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="new-sch-teacher">Викладач</label>
+            <select id="new-sch-teacher"></select>
+          </div>
+          <div class="form-group">
+            <label for="new-sch-room">Аудиторія</label>
+            <select id="new-sch-room"></select>
+          </div>
+        </div>
+        <p id="new-sch-error" class="field-error"></p>
+        <div style="display:flex;justify-content:flex-end;gap:.65rem;margin-top:1.1rem;">
+          <button class="btn btn-outline btn-sm" type="button" data-close-modal>Скасувати</button>
+          <button class="btn btn-primary btn-sm" type="submit">Зберегти в БД</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="delete-schedule-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-schedule-title">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 id="delete-schedule-title">Видалити пару з розкладу?</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <p id="delete-schedule-info" style="font-weight:600;color:var(--text-strong);margin-bottom:.5rem;"></p>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:0;">Зміна синхронізується для всіх користувачів і запишеться в журнал аудиту <code>audit_log</code>.</p>
+      <div style="display:flex;justify-content:flex-end;gap:.65rem;margin-top:1.25rem;">
+        <button class="btn btn-outline btn-sm" type="button" data-close-modal>Скасувати</button>
+        <button id="confirm-delete-schedule" class="btn btn-danger-soft btn-sm" type="button">Видалити</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-material-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-material-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="add-material-title">Додати навчальний матеріал</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <form id="add-material-form" novalidate>
+        <div class="form-group">
+          <label for="new-mat-title">Назва матеріалу</label>
+          <input id="new-mat-title" class="input" type="text" maxlength="180" placeholder="Наприклад: Конспект лекції з REST API" required>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="new-mat-discipline">Дисципліна</label>
+            <select id="new-mat-discipline">
+              <option>Веб-технології та веб-дизайн</option>
+              <option>Бази даних та SQL</option>
+              <option>Проєктування автоматизованих систем</option>
+              <option>Об'єктно-орієнтоване програмування</option>
+              <option>Операційні системи та мережі</option>
+              <option>Фінансова аналітика та банківська справа</option>
+              <option>Бухгалтерський облік і аудит</option>
+              <option>Господарське та трудове право</option>
+              <option>Юридична клініка (практикум)</option>
+              <option>Англійська мова за професійним спрямуванням</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-mat-type">Тип матеріалу</label>
+            <select id="new-mat-type">
+              <option>Лекція</option>
+              <option>Лабораторна робота</option>
+              <option>Методичні рекомендації</option>
+              <option>Презентація</option>
+              <option>Тест</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="new-mat-teacher">Викладач</label>
+            <select id="new-mat-teacher"></select>
+          </div>
+          <div class="form-group">
+            <label for="new-mat-url">Посилання (необов’язково)</label>
+            <input id="new-mat-url" class="input" type="url" maxlength="255" placeholder="https://... або /materials/...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="new-mat-summary">Короткий опис</label>
+          <textarea id="new-mat-summary" class="input" rows="3" maxlength="2000" placeholder="Опишіть зміст лекції, лабораторної роботи або методичних вказівок…" required></textarea>
+        </div>
+        <p id="new-mat-error" class="field-error"></p>
+        <div style="display:flex;justify-content:flex-end;gap:.65rem;margin-top:1.1rem;">
+          <button class="btn btn-outline btn-sm" type="button" data-close-modal>Скасувати</button>
+          <button class="btn btn-primary btn-sm" type="submit">Зберегти в БД</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="delete-material-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-material-title">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 id="delete-material-title">Видалити навчальний матеріал?</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <p id="delete-material-info" style="font-weight:600;color:var(--text-strong);margin-bottom:.5rem;"></p>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:0;">Дія синхронізується для всіх користувачів і запишеться в журнал аудиту <code>audit_log</code>.</p>
+      <div style="display:flex;justify-content:flex-end;gap:.65rem;margin-top:1.25rem;">
+        <button class="btn btn-outline btn-sm" type="button" data-close-modal>Скасувати</button>
+        <button id="confirm-delete-material" class="btn btn-danger-soft btn-sm" type="button">Видалити</button>
       </div>
     </div>
   </div>

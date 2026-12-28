@@ -8,6 +8,8 @@
 
   const STORAGE_THEME = 'kfcte_theme';
   const STORAGE_GRADES = 'kfcte_grades_v1';
+  const STORAGE_SCHEDULE = 'kfcte_schedule_v1';
+  const STORAGE_MATERIALS = 'kfcte_materials_v1';
   const STORAGE_DOWNLOADS = 'kfcte_downloads_v1';
   const CONTACT_EMAIL = 'zadoya648@gmail.com';
   const SYNC_INTERVAL_MS = 15000;
@@ -263,12 +265,38 @@
 
     let cloudOnline = false;
     let pendingDeleteId = null;
-    let scheduleData = window.COLLEGE_DATA.schedule.slice();
+    let pendingDeleteScheduleId = null;
+    let pendingDeleteMaterialId = null;
+    let scheduleData = loadLocalSchedule();
     let grades = loadLocalGrades();
-    let materialsData = window.COLLEGE_DATA.materials.slice();
+    let materialsData = loadLocalMaterials();
+    let teachersList = [];
+    let classroomsList = [];
     let auditLogData = [];
     let tableCounts = {};
     let downloadsMap = loadLocalDownloads();
+
+    const DAY_LABELS = { 1: 'Понеділок', 2: 'Вівторок', 3: 'Середа', 4: 'Четвер', 5: 'П’ятниця', 6: 'Субота' };
+    const PAIR_TIME_LABELS = {
+      1: '08:30–09:50', 2: '10:05–11:25', 3: '11:55–13:15',
+      4: '13:30–14:50', 5: '15:05–16:25', 6: '16:40–18:00'
+    };
+
+    function loadLocalSchedule() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SCHEDULE);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return window.COLLEGE_DATA.schedule.slice();
+    }
+
+    function loadLocalMaterials() {
+      try {
+        const raw = localStorage.getItem(STORAGE_MATERIALS);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return window.COLLEGE_DATA.materials.slice();
+    }
 
     function loadLocalGrades() {
       try {
@@ -335,7 +363,7 @@
       if (schCount) schCount.textContent = String(rows.length);
       if (!schBody) return;
       if (!rows.length) {
-        schBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem;">За обраними фільтрами занять не знайдено.</td></tr>';
+        schBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem;">За обраними фільтрами занять не знайдено.</td></tr>';
         return;
       }
       schBody.innerHTML = rows.map((r) => `
@@ -346,10 +374,137 @@
           <td><span class="chip chip-accent">${escapeHtml(r.type)}</span></td>
           <td>${escapeHtml(r.teacher)}</td>
           <td>${escapeHtml(r.room)}</td>
+          <td class="td-actions">
+            <button type="button" class="btn-icon-danger" data-delete-schedule="${escapeHtml(r.id)}" data-delete-info="${escapeHtml(r.group + ' • ' + r.day + ', ' + r.pair + ' пара — ' + r.discipline)}" title="Видалити пару" aria-label="Видалити пару ${escapeHtml(r.discipline)}">${ICONS.trash}</button>
+          </td>
         </tr>
       `).join('');
+
+      schBody.querySelectorAll('[data-delete-schedule]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pendingDeleteScheduleId = Number(btn.getAttribute('data-delete-schedule'));
+          const infoEl = document.getElementById('delete-schedule-info');
+          if (infoEl) infoEl.textContent = btn.getAttribute('data-delete-info') || '';
+          openModal('delete-schedule-modal');
+        });
+      });
     }
     [schGroup, schDay, schType].forEach((el) => el && el.addEventListener('change', renderSchedule));
+
+    const openAddScheduleBtn = document.getElementById('open-add-schedule');
+    if (openAddScheduleBtn) {
+      openAddScheduleBtn.addEventListener('click', () => {
+        const errEl = document.getElementById('new-sch-error');
+        if (errEl) errEl.classList.remove('visible');
+        openModal('add-schedule-modal');
+      });
+    }
+
+    const addScheduleForm = document.getElementById('add-schedule-form');
+    if (addScheduleForm) {
+      addScheduleForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const group = document.getElementById('new-sch-group').value;
+        const dayNum = Number(document.getElementById('new-sch-day').value);
+        const pair = Number(document.getElementById('new-sch-pair').value);
+        const type = document.getElementById('new-sch-type').value;
+        const discipline = document.getElementById('new-sch-discipline').value;
+        const teacherSel = document.getElementById('new-sch-teacher');
+        const roomSel = document.getElementById('new-sch-room');
+        const teacherId = teacherSel && teacherSel.value ? Number(teacherSel.value) : null;
+        const classroomId = roomSel && roomSel.value ? Number(roomSel.value) : null;
+        const errEl = document.getElementById('new-sch-error');
+        const submitBtn = addScheduleForm.querySelector('button[type="submit"]');
+
+        if (!group || !discipline || !Number.isInteger(dayNum) || !Number.isInteger(pair)) {
+          errEl.textContent = 'Перевірте правильність усіх полів пари.';
+          errEl.classList.add('visible');
+          return;
+        }
+        errEl.classList.remove('visible');
+        if (submitBtn) submitBtn.disabled = true;
+
+        if (cloudOnline) {
+          try {
+            const res = await fetch(`${API_BASE}/api/schedule`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ group, dayNum, pair, type, discipline, teacherId, classroomId })
+            });
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              errEl.textContent = payload.error || 'Не вдалося додати пару в базу даних.';
+              errEl.classList.add('visible');
+              return;
+            }
+            addScheduleForm.reset();
+            closeModal(document.getElementById('add-schedule-modal'));
+            await fetchPortalData(false);
+            showToast(`Пару «${discipline}» додано до розкладу ${group}.`);
+          } catch (_) {
+            errEl.textContent = 'Помилка зв’язку із сервером. Спробуйте ще раз.';
+            errEl.classList.add('visible');
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        } else {
+          const teacherLabel = teacherSel && teacherSel.selectedOptions[0] ? teacherSel.selectedOptions[0].textContent : 'Мельник О. В.';
+          const roomLabel = roomSel && roomSel.selectedOptions[0] ? roomSel.selectedOptions[0].textContent : 'Корп. 1, ауд. 301';
+          scheduleData.push({
+            id: Date.now(),
+            group,
+            day: DAY_LABELS[dayNum] || 'Понеділок',
+            dayNum,
+            pair,
+            time: PAIR_TIME_LABELS[pair] || '08:30–09:50',
+            discipline,
+            type,
+            teacher: teacherLabel,
+            room: roomLabel
+          });
+          localStorage.setItem(STORAGE_SCHEDULE, JSON.stringify(scheduleData));
+          renderSchedule();
+          addScheduleForm.reset();
+          closeModal(document.getElementById('add-schedule-modal'));
+          showToast('Пару збережено локально (офлайн-режим).');
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    const confirmDeleteScheduleBtn = document.getElementById('confirm-delete-schedule');
+    if (confirmDeleteScheduleBtn) {
+      confirmDeleteScheduleBtn.addEventListener('click', async () => {
+        if (!pendingDeleteScheduleId) return;
+        const targetId = pendingDeleteScheduleId;
+        confirmDeleteScheduleBtn.disabled = true;
+        if (cloudOnline) {
+          try {
+            const res = await fetch(`${API_BASE}/api/schedule/${targetId}`, { method: 'DELETE' });
+            if (!res.ok) {
+              showToast('Не вдалося видалити пару з бази даних.');
+              return;
+            }
+            closeModal(document.getElementById('delete-schedule-modal'));
+            await fetchPortalData(false);
+            showToast('Пару видалено з розкладу (подію зафіксовано в audit_log).');
+          } catch (_) {
+            showToast('Помилка з’єднання під час видалення.');
+          } finally {
+            confirmDeleteScheduleBtn.disabled = false;
+            pendingDeleteScheduleId = null;
+          }
+        } else {
+          scheduleData = scheduleData.filter((r) => r.id !== targetId);
+          localStorage.setItem(STORAGE_SCHEDULE, JSON.stringify(scheduleData));
+          renderSchedule();
+          closeModal(document.getElementById('delete-schedule-modal'));
+          showToast('Пару видалено локально.');
+          confirmDeleteScheduleBtn.disabled = false;
+          pendingDeleteScheduleId = null;
+        }
+      });
+    }
 
     // --- 2. Gradebook + ECTS Distribution + Add/Delete ---
     const grBody = document.getElementById('grades-tbody');
@@ -381,12 +536,42 @@
       studentsDatalist.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}">`).join('');
     }
 
-    function populateAddGradeDisciplines(list) {
-      const sel = document.getElementById('new-gr-discipline');
-      if (!sel || !Array.isArray(list) || !list.length) return;
+    function populateSelectById(id, items, getValue, getLabel) {
+      const sel = document.getElementById(id);
+      if (!sel || !Array.isArray(items) || !items.length) return;
       const cur = sel.value;
-      sel.innerHTML = list.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-      if (list.includes(cur)) sel.value = cur;
+      sel.innerHTML = items.map((item) => `<option value="${escapeHtml(getValue(item))}">${escapeHtml(getLabel(item))}</option>`).join('');
+      const values = items.map((i) => String(getValue(i)));
+      if (values.includes(cur)) sel.value = cur;
+    }
+
+    function populateAddGradeDisciplines(list) {
+      populateSelectById('new-gr-discipline', list, (d) => d, (d) => d);
+      populateSelectById('new-sch-discipline', list, (d) => d, (d) => d);
+      populateSelectById('new-mat-discipline', list, (d) => d, (d) => d);
+    }
+
+    function populateReferenceSelects(groups, teachers, classrooms) {
+      if (Array.isArray(groups) && groups.length) {
+        populateSelectById('new-gr-group', groups, (g) => g, (g) => g);
+        populateSelectById('new-sch-group', groups, (g) => g, (g) => g);
+      }
+      if (Array.isArray(teachers) && teachers.length) {
+        populateSelectById('new-sch-teacher', teachers, (t) => t.id, (t) => t.name);
+        populateSelectById('new-mat-teacher', teachers, (t) => t.id, (t) => t.name);
+      } else {
+        const fallbackTeachers = Array.from(new Set(scheduleData.map((s) => s.teacher).filter(Boolean))).sort()
+          .map((name, idx) => ({ id: idx + 1, name }));
+        populateSelectById('new-sch-teacher', fallbackTeachers, (t) => t.id, (t) => t.name);
+        populateSelectById('new-mat-teacher', fallbackTeachers, (t) => t.id, (t) => t.name);
+      }
+      if (Array.isArray(classrooms) && classrooms.length) {
+        populateSelectById('new-sch-room', classrooms, (c) => c.id, (c) => c.label);
+      } else {
+        const fallbackRooms = Array.from(new Set(scheduleData.map((s) => s.room).filter(Boolean))).sort()
+          .map((label, idx) => ({ id: idx + 1, label }));
+        populateSelectById('new-sch-room', fallbackRooms, (c) => c.id, (c) => c.label);
+      }
     }
 
     function renderEctsDistribution(filtered) {
@@ -641,7 +826,10 @@
               <p>${escapeHtml(m.discipline)} • ${escapeHtml(m.teacher)}</p>
               <div class="card-footer">
                 <span style="display:inline-flex;align-items:center;gap:.35rem;font-size:0.84rem;color:var(--muted);">${ICONS.download}<strong id="dl-cnt-${m.id}">${count}</strong> переглядів</span>
-                <button type="button" class="btn btn-sm btn-outline" data-preview-mat="${m.id}">Переглянути</button>
+                <div style="display:inline-flex;align-items:center;gap:.45rem;">
+                  <button type="button" class="btn btn-sm btn-outline" data-preview-mat="${m.id}">Переглянути</button>
+                  <button type="button" class="btn-icon-danger" data-delete-mat="${escapeHtml(m.id)}" data-delete-title="${escapeHtml(m.title)}" title="Видалити матеріал" aria-label="Видалити матеріал ${escapeHtml(m.title)}">${ICONS.trash}</button>
+                </div>
               </div>
             </div>
           </article>
@@ -657,6 +845,16 @@
           document.getElementById('mat-modal-title').textContent = mat.title;
           document.getElementById('mat-modal-meta').textContent = `${mat.type} • ${mat.discipline} • ${mat.teacher}`;
           document.getElementById('mat-modal-body').textContent = mat.summary;
+          const linkWrap = document.getElementById('mat-modal-link-wrap');
+          const linkEl = document.getElementById('mat-modal-link');
+          if (linkWrap && linkEl) {
+            if (mat.fileUrl && /^https?:\/\//i.test(mat.fileUrl)) {
+              linkEl.href = mat.fileUrl;
+              linkWrap.style.display = 'block';
+            } else {
+              linkWrap.style.display = 'none';
+            }
+          }
           const noteEl = document.getElementById('mat-modal-note');
           openModal('mat-modal');
 
@@ -680,9 +878,138 @@
           }
         });
       });
+      matGrid.querySelectorAll('[data-delete-mat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pendingDeleteMaterialId = Number(btn.getAttribute('data-delete-mat'));
+          const infoEl = document.getElementById('delete-material-info');
+          if (infoEl) infoEl.textContent = btn.getAttribute('data-delete-title') || '';
+          openModal('delete-material-modal');
+        });
+      });
     }
     if (matSearch) matSearch.addEventListener('input', renderMaterials);
     if (matType) matType.addEventListener('change', renderMaterials);
+
+    const openAddMatBtn = document.getElementById('open-add-material');
+    if (openAddMatBtn) {
+      openAddMatBtn.addEventListener('click', () => {
+        const errEl = document.getElementById('new-mat-error');
+        if (errEl) errEl.classList.remove('visible');
+        openModal('add-material-modal');
+      });
+    }
+
+    const addMatForm = document.getElementById('add-material-form');
+    if (addMatForm) {
+      addMatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-mat-title').value.trim();
+        const discipline = document.getElementById('new-mat-discipline').value;
+        const type = document.getElementById('new-mat-type').value;
+        const teacherSel = document.getElementById('new-mat-teacher');
+        const teacherId = teacherSel && teacherSel.value ? Number(teacherSel.value) : null;
+        const fileUrl = document.getElementById('new-mat-url').value.trim();
+        const summary = document.getElementById('new-mat-summary').value.trim();
+        const errEl = document.getElementById('new-mat-error');
+        const submitBtn = addMatForm.querySelector('button[type="submit"]');
+
+        if (title.length < 3) {
+          errEl.textContent = 'Введіть назву матеріалу (щонайменше 3 символи).';
+          errEl.classList.add('visible');
+          return;
+        }
+        if (summary.length < 5) {
+          errEl.textContent = 'Короткий опис має містити щонайменше 5 символів.';
+          errEl.classList.add('visible');
+          return;
+        }
+        if (fileUrl && !/^(https?:\/\/|\/materials\/)/i.test(fileUrl)) {
+          errEl.textContent = 'Посилання має починатися з https://, http:// або /materials/.';
+          errEl.classList.add('visible');
+          return;
+        }
+        errEl.classList.remove('visible');
+        if (submitBtn) submitBtn.disabled = true;
+
+        if (cloudOnline) {
+          try {
+            const res = await fetch(`${API_BASE}/api/materials`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title, discipline, type, teacherId, fileUrl, summary })
+            });
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              errEl.textContent = payload.error || 'Не вдалося зберегти матеріал у базі даних.';
+              errEl.classList.add('visible');
+              return;
+            }
+            addMatForm.reset();
+            closeModal(document.getElementById('add-material-modal'));
+            await fetchPortalData(false);
+            showToast(`Матеріал «${title}» додано в бібліотеку.`);
+          } catch (_) {
+            errEl.textContent = 'Помилка зв’язку із сервером. Спробуйте ще раз.';
+            errEl.classList.add('visible');
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        } else {
+          const teacherLabel = teacherSel && teacherSel.selectedOptions[0] ? teacherSel.selectedOptions[0].textContent : 'Мельник О. В.';
+          materialsData.unshift({
+            id: Date.now(),
+            title,
+            discipline,
+            type,
+            teacher: teacherLabel,
+            date: new Date().toISOString().slice(0, 10),
+            downloads: 0,
+            summary,
+            fileUrl
+          });
+          localStorage.setItem(STORAGE_MATERIALS, JSON.stringify(materialsData));
+          renderMaterials();
+          addMatForm.reset();
+          closeModal(document.getElementById('add-material-modal'));
+          showToast('Матеріал збережено локально (офлайн-режим).');
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    const confirmDeleteMatBtn = document.getElementById('confirm-delete-material');
+    if (confirmDeleteMatBtn) {
+      confirmDeleteMatBtn.addEventListener('click', async () => {
+        if (!pendingDeleteMaterialId) return;
+        const targetId = pendingDeleteMaterialId;
+        confirmDeleteMatBtn.disabled = true;
+        if (cloudOnline) {
+          try {
+            const res = await fetch(`${API_BASE}/api/materials/${targetId}`, { method: 'DELETE' });
+            if (!res.ok) {
+              showToast('Не вдалося видалити матеріал із бази даних.');
+              return;
+            }
+            closeModal(document.getElementById('delete-material-modal'));
+            await fetchPortalData(false);
+            showToast('Матеріал видалено (подію зафіксовано в audit_log).');
+          } catch (_) {
+            showToast('Помилка з’єднання під час видалення.');
+          } finally {
+            confirmDeleteMatBtn.disabled = false;
+            pendingDeleteMaterialId = null;
+          }
+        } else {
+          materialsData = materialsData.filter((m) => m.id !== targetId);
+          localStorage.setItem(STORAGE_MATERIALS, JSON.stringify(materialsData));
+          renderMaterials();
+          closeModal(document.getElementById('delete-material-modal'));
+          showToast('Матеріал видалено локально.');
+          confirmDeleteMatBtn.disabled = false;
+          pendingDeleteMaterialId = null;
+        }
+      });
+    }
 
     // --- 4. Live DB Table Counts & Audit Log ---
     function renderDbAndAudit() {
@@ -724,12 +1051,15 @@
         if (Array.isArray(data.schedule)) scheduleData = data.schedule;
         if (Array.isArray(data.grades)) grades = data.grades;
         if (Array.isArray(data.materials)) materialsData = data.materials;
+        if (Array.isArray(data.teachers)) teachersList = data.teachers;
+        if (Array.isArray(data.classrooms)) classroomsList = data.classrooms;
         if (Array.isArray(data.auditLog)) auditLogData = data.auditLog;
         if (data.tableCounts) tableCounts = data.tableCounts;
 
         populateDisciplineFilter();
         populateStudentsDatalist(data.students);
         populateAddGradeDisciplines(data.disciplines);
+        populateReferenceSelects(data.groups, teachersList, classroomsList);
         renderSchedule();
         renderGrades();
         renderMaterials();
@@ -755,6 +1085,7 @@
     // Initial render + immediate cloud sync + periodic polling
     populateDisciplineFilter();
     populateStudentsDatalist([]);
+    populateReferenceSelects([], [], []);
     renderSchedule();
     renderGrades();
     renderMaterials();
