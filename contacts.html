@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Контактна інформація, форма зворотного зв’язку та FAQ коледжу.">
+  <title>Контакти | Київський ФКЦТЕ</title>
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="На головну сторінку">
+        <img class="brand-logo" src="images/logo.svg" alt="Емблема Київського ФКЦТЕ" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-title">Київський ФКЦТЕ</span>
+          <span class="brand-sub">Мій коледж • Освітній портал</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Головна навігація">
+        <a class="nav-link" href="index.html">Головна</a>
+        <a class="nav-link" href="divisions/it-commission.html">ІТ-відділення</a>
+        <a class="nav-link" href="divisions/econ-commission.html">Економіка</a>
+        <a class="nav-link" href="divisions/law-commission.html">Право</a>
+        <a class="nav-link" href="divisions/student-life.html">Студжиття</a>
+        <a class="nav-link active" href="contacts.html">Контакти</a>
+        <a class="btn btn-primary btn-sm nav-cta" href="portal.html">Кабінет АС</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Перемкнути тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <button id="burger-btn" class="icon-btn burger-btn" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлібні крихти">
+          <a href="index.html">Головна</a><span aria-hidden="true">/</span><span>Контакти</span>
+        </nav>
+        <h1>Контакти та приймальна комісія</h1>
+        <p class="lead">Маєте питання щодо вступу, навчальних програм або роботи електронного порталу? Напишіть нам через форму з миттєвою валідацією.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="detail-layout">
+          <div class="content-box">
+            <h2>Форма зворотного зв’язку</h2>
+            <p style="color:var(--muted);">Усі поля перевіряються в реальному часі; звернення зберігається в базі даних коледжу та надсилається на електронну пошту <strong>zadoya648@gmail.com</strong>.</p>
+            <form id="contact-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="cf-name">Ваше ім’я та прізвище *</label>
+                  <input id="cf-name" name="name" class="input" type="text" placeholder="Задоя Антон">
+                  <span id="cf-name-err" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="cf-phone">Телефон *</label>
+                  <input id="cf-phone" name="phone" class="input" type="tel" placeholder="+38 (095) 000-00-00">
+                  <span id="cf-phone-err" class="field-error"></span>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="cf-email">Електронна пошта *</label>
+                  <input id="cf-email" name="email" class="input" type="email" placeholder="student@example.com">
+                  <span id="cf-email-err" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="cf-topic">Тема звернення *</label>
+                  <select id="cf-topic" name="topic">
+                    <option value="">— Оберіть тему —</option>
+                    <option>Вступ після 9 / 11 класу</option>
+                    <option>ІТ-відділення (122 КН / 121 ІПЗ)</option>
+                    <option>Економіка та право (072, 071, 081)</option>
+                    <option>Робота електронного кабінету АС</option>
+                    <option>Співпраця та практика</option>
+                  </select>
+                  <span id="cf-topic-err" class="field-error"></span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="cf-message">Повідомлення *</label>
+                <textarea id="cf-message" name="message" rows="4" placeholder="Опишіть ваше запитання (мінімум 15 символів)..."></textarea>
+                <span id="cf-message-err" class="field-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="checkbox-row">
+                  <input id="cf-consent" type="checkbox">
+                  <span>Даю згоду на обробку введених контактних даних для зворотного зв’язку.</span>
+                </label>
+                <span id="cf-consent-err" class="field-error"></span>
+              </div>
+              <button class="btn btn-primary" type="submit">Надіслати звернення</button>
+            </form>
+          </div>
+
+          <aside>
+            <div class="facts-card" style="position:static;margin-bottom:1.5rem;">
+              <h3>Довідкова інформація</h3>
+              <ul class="fact-list">
+                <li><span class="fact-key">Адреса</span><span class="fact-val">м. Київ, вул. Політехнічна, 14Б</span></li>
+                <li><span class="fact-key">Приймальна комісія</span><span class="fact-val">+38 (044) 236-48-10</span></li>
+                <li><span class="fact-key">E-mail</span><span class="fact-val">zadoya648@gmail.com</span></li>
+                <li><span class="fact-key">Графік роботи</span><span class="fact-val">Пн–Пт: 08:30 – 17:30</span></li>
+                <li><span class="fact-key">Метро поруч</span><span class="fact-val">Політехнічний інститут / Шулявська</span></li>
+              </ul>
+              <a class="btn btn-outline" style="width:100%;" href="portal.html">Перейти до кабінету АС</a>
+            </div>
+
+            <div class="map-card">
+              <iframe class="map-embed" title="Карта розташування кампусу у Києві" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=30.4496%2C50.4446%2C30.4696%2C50.4546&amp;layer=mapnik&amp;marker=50.4496%2C30.4596"></iframe>
+              <div class="map-card-inner">
+                <span class="chip chip-accent" style="width:fit-content;">Локація кампусу</span>
+                <h3 style="margin:0;">Солом’янський район, м. Київ</h3>
+                <p style="font-size:.9rem;margin:0;color:var(--text);">вул. Політехнічна, 14Б • Зручне транспортне сполучення поруч зі станціями метро «Політехнічний інститут» та «Шулявська».</p>
+                <a class="btn btn-primary btn-sm" style="width:fit-content;" href="https://maps.google.com/?q=50.4496,30.4596" target="_blank" rel="noopener">Відкрити у Google Картах ↗</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="content-box" style="margin-top:2rem;">
+          <h2>Часті запитання (FAQ)</h2>
+          <div class="accordion">
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false">
+                <span>На якій основі здійснюється вступ до коледжу?</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-body">Вступ проводиться на основі базової загальної середньої освіти (після 9 класів) або повної загальної середньої освіти (після 11 класів) на денну та заочну форми навчання.</div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false">
+                <span>Чи можна продовжити навчання в університеті після коледжу?</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-body">Так, випускники освітньо-професійного ступеня «фаховий молодший бакалавр» мають можливість продовжити здобуття вищої освіти за ступенем бакалавра у закладах-партнерах Києва.</div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false">
+                <span>Як працює електронний журнал оцінок у розділі «Кабінет АС»?</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-body">Журнал синхронізується з хмарною базою даних PostgreSQL через REST API: додані або видалені записи автоматично отримують буквену оцінку ECTS, перераховують статистику, фіксуються тригером у таблиці <code>audit_log</code> та одразу відображаються всім користувачам.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+            <img src="images/logo.svg" alt="Логотип коледжу" width="42" height="42">
+            <div>
+              <strong style="color:#fff;font-family:var(--font-head);display:block;">Київський ФКЦТЕ</strong>
+              <span style="font-size:.82rem;color:#94A3B8;">Освітній портал та цифрові сервіси</span>
+            </div>
+          </div>
+          <p style="font-size:.9rem;color:#94A3B8;margin-bottom:.75rem;">
+            Сучасна фахова передвища освіта у сфері інформаційних технологій, економіки, фінансів та права.
+          </p>
+        </div>
+        <div>
+          <h4>Структура коледжу</h4>
+          <ul>
+            <li><a href="divisions/it-commission.html">ЦК комп’ютерних наук</a></li>
+            <li><a href="divisions/econ-commission.html">ЦК економіки і підприємництва</a></li>
+            <li><a href="divisions/law-commission.html">ЦК правових дисциплін</a></li>
+            <li><a href="divisions/student-life.html">Студентське життя та інфраструктура</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Цифрові сервіси</h4>
+          <ul>
+            <li><a href="portal.html">Кабінет студента (АС)</a></li>
+            <li><a href="items/library-media.html">Бібліотека і медіацентр</a></li>
+            <li><a href="items/it-labs.html">Комп’ютерні лабораторії</a></li>
+            <li><a href="contacts.html">Приймальна комісія</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакти</h4>
+          <ul>
+            <li>м. Київ, вул. Політехнічна, 14Б</li>
+            <li><a href="tel:+380444909500">+38 (044) 236-48-10</a></li>
+            <li><a href="mailto:zadoya648@gmail.com">zadoya648@gmail.com</a></li>
+            <li>Пн–Пт: 08:30 – 17:30</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Київський фаховий коледж цифрових технологій та економіки</span>
+        <span>Задоя А. Д., гр. КН-41</span>
+      </div>
+    </div>
+  </footer>
+
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Повернутися вгору"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>
+  <div id="contact-success-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-ok-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="contact-ok-title">Звернення надіслано</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <p id="contact-modal-summary"></p>
+      <div style="display:flex;justify-content:flex-end;margin-top:1.25rem;">
+        <button class="btn btn-primary btn-sm" type="button" data-close-modal>Добре</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

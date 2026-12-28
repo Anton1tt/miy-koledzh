@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Інтерактивний кабінет АС «Система управління студентською діяльністю» із синхронізацією бази даних.">
+  <title>Кабінет АС | Київський ФКЦТЕ</title>
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="На головну сторінку">
+        <img class="brand-logo" src="images/logo.svg" alt="Емблема Київського ФКЦТЕ" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-title">Київський ФКЦТЕ</span>
+          <span class="brand-sub">Мій коледж • Освітній портал</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Головна навігація">
+        <a class="nav-link" href="index.html">Головна</a>
+        <a class="nav-link" href="divisions/it-commission.html">ІТ-відділення</a>
+        <a class="nav-link" href="divisions/econ-commission.html">Економіка</a>
+        <a class="nav-link" href="divisions/law-commission.html">Право</a>
+        <a class="nav-link" href="divisions/student-life.html">Студжиття</a>
+        <a class="nav-link" href="contacts.html">Контакти</a>
+        <a class="btn btn-primary btn-sm nav-cta active" href="portal.html">Кабінет АС</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Перемкнути тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <button id="burger-btn" class="icon-btn burger-btn" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлібні крихти">
+          <a href="index.html">Головна</a><span aria-hidden="true">/</span><span>Кабінет АС</span>
+        </nav>
+        <h1>Система управління студентською діяльністю</h1>
+        <p class="lead">Спільний онлайн-портал із підключенням до хмарної бази даних <strong>PostgreSQL</strong>: розклад занять, електронний журнал успішності, матеріали та журнал аудиту.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" id="portal-app">
+        <div class="sync-bar" role="status" aria-live="polite">
+          <div class="sync-info">
+            <span id="sync-dot" class="sync-dot"></span>
+            <span id="sync-text">Підключення до бази даних…</span>
+            <span id="sync-time" class="sync-meta"></span>
+          </div>
+          <div class="sync-actions">
+            <button id="refresh-db-btn" class="btn btn-outline btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Оновити</button>
+          </div>
+        </div>
+
+        <div class="portal-tabs" role="tablist" aria-label="Модулі кабінету студента">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="schedule">Розклад занять</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="grades">Журнал оцінок</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="materials">Навчальні матеріали</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="db">База даних і аудит</button>
+        </div>
+
+        <!-- TAB 1: SCHEDULE -->
+        <div id="tab-schedule" class="tab-panel active" role="tabpanel">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="field-inline">
+                <label for="sch-group">Академічна група</label>
+                <select id="sch-group">
+                  <option value="all">Усі групи</option>
+                  <option value="КН-41">КН-41</option>
+                  <option value="КН-31">КН-31</option>
+                  <option value="ІПЗ-41">ІПЗ-41</option>
+                  <option value="ФБС-31">ФБС-31</option>
+                  <option value="ОБ-21">ОБ-21</option>
+                  <option value="ПР-41">ПР-41</option>
+                </select>
+              </div>
+              <div class="field-inline">
+                <label for="sch-day">День тижня</label>
+                <select id="sch-day">
+                  <option value="all">Усі дні</option>
+                  <option value="1">Понеділок</option>
+                  <option value="2">Вівторок</option>
+                  <option value="3">Середа</option>
+                  <option value="4">Четвер</option>
+                  <option value="5">П’ятниця</option>
+                </select>
+              </div>
+              <div class="field-inline">
+                <label for="sch-type">Тип заняття</label>
+                <select id="sch-type">
+                  <option value="all">Усі типи</option>
+                  <option value="Лекція">Лекція</option>
+                  <option value="Лабораторна">Лабораторна</option>
+                  <option value="Практична">Практична</option>
+                  <option value="Семінарська">Семінарська</option>
+                </select>
+              </div>
+            </div>
+            <div style="font-size:.9rem;color:var(--muted);">Знайдено пар: <strong id="sch-count" style="color:var(--primary);">0</strong></div>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>День / Час</th><th>Група</th><th>Дисципліна</th><th>Тип</th><th>Викладач</th><th>Аудиторія</th></tr>
+                </thead>
+                <tbody id="schedule-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: GRADES -->
+        <div id="tab-grades" class="tab-panel" role="tabpanel">
+          <div class="stat-row">
+            <div class="stat-card"><div class="stat-num" id="gr-stat-count">0</div><div class="stat-cap">Записів у вибірці</div></div>
+            <div class="stat-card stat-accent"><div class="stat-num" id="gr-stat-avg">—</div><div class="stat-cap">Середній бал (0–100)</div></div>
+            <div class="stat-card stat-success"><div class="stat-num" id="gr-stat-a">0</div><div class="stat-cap">Оцінок «A» (90–100)</div></div>
+            <div class="stat-card stat-success"><div class="stat-num" id="gr-stat-pass">—</div><div class="stat-cap">Успішність (≥ 60 балів)</div></div>
+          </div>
+
+          <div class="ects-dist-card">
+            <div class="ects-dist-head">
+              <span>Розподіл оцінок за шкалою ECTS</span>
+              <span id="ects-dist-total" style="color:var(--muted);font-weight:600;">Усього: 0</span>
+            </div>
+            <div class="ects-dist-bar" aria-hidden="true">
+              <div id="ects-seg-A" class="ects-seg ects-seg-A" style="width:0%"></div>
+              <div id="ects-seg-B" class="ects-seg ects-seg-B" style="width:0%"></div>
+              <div id="ects-seg-C" class="ects-seg ects-seg-C" style="width:0%"></div>
+              <div id="ects-seg-DE" class="ects-seg ects-seg-DE" style="width:0%"></div>
+              <div id="ects-seg-F" class="ects-seg ects-seg-F" style="width:0%"></div>
+            </div>
+            <div class="ects-legend">
+              <span class="ects-legend-item"><i class="ects-legend-swatch" style="background:#10B981;"></i>A: <strong id="ects-cnt-A">0</strong></span>
+              <span class="ects-legend-item"><i class="ects-legend-swatch" style="background:#3B82F6;"></i>B: <strong id="ects-cnt-B">0</strong></span>
+              <span class="ects-legend-item"><i class="ects-legend-swatch" style="background:#F59E0B;"></i>C: <strong id="ects-cnt-C">0</strong></span>
+              <span class="ects-legend-item"><i class="ects-legend-swatch" style="background:#F97316;"></i>D / E: <strong id="ects-cnt-DE">0</strong></span>
+              <span class="ects-legend-item"><i class="ects-legend-swatch" style="background:#EF4444;"></i>FX / F: <strong id="ects-cnt-F">0</strong></span>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="field-inline">
+                <label for="gr-search">Пошук студента</label>
+                <input id="gr-search" class="input" type="search" placeholder="Прізвище або дисципліна…">
+              </div>
+              <div class="field-inline">
+                <label for="gr-group">Фільтр за групою</label>
+                <select id="gr-group">
+                  <option value="all">Усі групи</option>
+                  <option value="КН-41">КН-41</option>
+                  <option value="КН-31">КН-31</option>
+                  <option value="ІПЗ-41">ІПЗ-41</option>
+                  <option value="ФБС-31">ФБС-31</option>
+                  <option value="ОБ-21">ОБ-21</option>
+                  <option value="ПР-41">ПР-41</option>
+                </select>
+              </div>
+              <div class="field-inline">
+                <label for="gr-discipline">Дисципліна</label>
+                <select id="gr-discipline"><option value="all">Усі дисципліни</option></select>
+              </div>
+            </div>
+            <div style="display:flex;gap:.55rem;flex-wrap:wrap;">
+              <button id="open-add-grade" class="btn btn-primary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Додати оцінку</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Студент</th><th>Група</th><th>Дисципліна</th><th>Вид контролю</th><th>Бал</th><th>ECTS</th><th style="text-align:right;">Дія</th></tr>
+                </thead>
+                <tbody id="grades-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: MATERIALS -->
+        <div id="tab-materials" class="tab-panel" role="tabpanel">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <div class="field-inline" style="max-width:360px;">
+                <label for="mat-search">Пошук за назвою або дисципліною</label>
+                <input id="mat-search" class="input" type="search" placeholder="Наприклад: SQL, HTML5, BPMN...">
+              </div>
+              <div class="field-inline">
+                <label for="mat-type">Тип матеріалу</label>
+                <select id="mat-type">
+                  <option value="all">Усі типи</option>
+                  <option value="Лекція">Лекція</option>
+                  <option value="Лабораторна робота">Лабораторна робота</option>
+                  <option value="Методичні рекомендації">Методичні рекомендації</option>
+                  <option value="Презентація">Презентація</option>
+                  <option value="Тест">Тест</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div id="materials-grid" class="grid-2"></div>
+        </div>
+
+        <!-- TAB 4: DB OVERVIEW & LIVE AUDIT LOG -->
+        <div id="tab-db" class="tab-panel" role="tabpanel">
+          <div class="content-box">
+            <h2>Реляційна база даних <code>my_college_db</code> (PostgreSQL, 3НФ)</h2>
+            <p>Портал працює зі спільною хмарною реляційною базою даних через серверні функції REST API (<code>/api/portal</code>, <code>/api/grades</code>, <code>/api/materials</code>, <code>/api/contact</code>). Довідники <code>specialties</code> і <code>classrooms</code> винесено окремо для дотримання третьої нормальної форми.</p>
+            <div class="grid-3" style="margin-top:1.25rem;">
+              <div class="meta-tile"><small>Таблиць у схемі</small><strong>12 (11 основних + звернення)</strong></div>
+              <div class="meta-tile"><small>Представлення (VIEW)</small><strong>v_student_gpa, v_group_schedule</strong></div>
+              <div class="meta-tile"><small>Тригер аудиту</small><strong>INSERT / UPDATE / DELETE → audit_log</strong></div>
+            </div>
+          </div>
+
+          <div class="table-card" style="margin-bottom:1.5rem;">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Таблиця</th><th>Призначення</th><th>Ключі</th><th>Записів зараз</th></tr></thead>
+                <tbody>
+                  <tr><td><code>structural_divisions</code></td><td>Циклові комісії та підрозділи коледжу</td><td>PK: division_id</td><td><strong id="cnt-structural_divisions">5</strong></td></tr>
+                  <tr><td><code>specialties</code></td><td>Довідник спеціальностей (3НФ)</td><td>PK: specialty_id, FK: division_id</td><td><strong id="cnt-specialties">6</strong></td></tr>
+                  <tr><td><code>teachers</code></td><td>Профілі викладачів коледжу</td><td>PK: teacher_id, FK: division_id</td><td><strong id="cnt-teachers">8</strong></td></tr>
+                  <tr><td><code>academic_groups</code></td><td>Академічні групи та куратори</td><td>PK: group_id, FK: specialty_id, curator_id</td><td><strong id="cnt-academic_groups">6</strong></td></tr>
+                  <tr><td><code>students</code></td><td>Облік здобувачів освіти</td><td>PK: student_id, FK: group_id</td><td><strong id="cnt-students">12</strong></td></tr>
+                  <tr><td><code>disciplines</code></td><td>Каталог навчальних дисциплін</td><td>PK: discipline_id, FK: division_id</td><td><strong id="cnt-disciplines">10</strong></td></tr>
+                  <tr><td><code>classrooms</code></td><td>Довідник аудиторій (3НФ)</td><td>PK: classroom_id</td><td><strong id="cnt-classrooms">8</strong></td></tr>
+                  <tr><td><code>schedule</code></td><td>Розклад занять із типом пари</td><td>PK: schedule_id, 4 FK</td><td><strong id="cnt-schedule">12</strong></td></tr>
+                  <tr><td><code>grades</code></td><td>Оцінки студентів (CHECK 0..100)</td><td>PK: grade_id, 3 FK</td><td><strong id="cnt-grades">18</strong></td></tr>
+                  <tr><td><code>learning_materials</code></td><td>Репозиторій навчальних ресурсів</td><td>PK: material_id, 2 FK</td><td><strong id="cnt-learning_materials">10</strong></td></tr>
+                  <tr><td><code>audit_log</code></td><td>Журнал змін від тригера БД</td><td>PK: log_id</td><td><strong id="cnt-audit_log">1</strong></td></tr>
+                  <tr><td><code>contact_messages</code></td><td>Звернення з форми зворотного зв’язку</td><td>PK: message_id</td><td><strong id="cnt-contact_messages">0</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="content-box" style="margin-bottom:1rem;">
+            <h3 style="margin-bottom:.35rem;">Журнал аудиту змін (<code>audit_log</code>)</h3>
+            <p style="color:var(--muted);margin-bottom:0;">Останні події, зафіксовані тригером PostgreSQL <code>trg_grades_audit</code> під час додавання, редагування чи видалення оцінок.</p>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>№</th><th>Подія</th><th>Таблиця</th><th>Дані зміни</th><th>Час (Київ)</th></tr></thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+            <img src="images/logo.svg" alt="Логотип коледжу" width="42" height="42">
+            <div>
+              <strong style="color:#fff;font-family:var(--font-head);display:block;">Київський ФКЦТЕ</strong>
+              <span style="font-size:.82rem;color:#94A3B8;">Освітній портал та цифрові сервіси</span>
+            </div>
+          </div>
+          <p style="font-size:.9rem;color:#94A3B8;margin-bottom:.75rem;">
+            Сучасна фахова передвища освіта у сфері інформаційних технологій, економіки, фінансів та права.
+          </p>
+        </div>
+        <div>
+          <h4>Структура коледжу</h4>
+          <ul>
+            <li><a href="divisions/it-commission.html">ЦК комп’ютерних наук</a></li>
+            <li><a href="divisions/econ-commission.html">ЦК економіки і підприємництва</a></li>
+            <li><a href="divisions/law-commission.html">ЦК правових дисциплін</a></li>
+            <li><a href="divisions/student-life.html">Студентське життя та інфраструктура</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Цифрові сервіси</h4>
+          <ul>
+            <li><a href="portal.html">Кабінет студента (АС)</a></li>
+            <li><a href="items/library-media.html">Бібліотека і медіацентр</a></li>
+            <li><a href="items/it-labs.html">Комп’ютерні лабораторії</a></li>
+            <li><a href="contacts.html">Приймальна комісія</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакти</h4>
+          <ul>
+            <li>м. Київ, вул. Політехнічна, 14Б</li>
+            <li><a href="tel:+380444909500">+38 (044) 236-48-10</a></li>
+            <li><a href="mailto:zadoya648@gmail.com">zadoya648@gmail.com</a></li>
+            <li>Пн–Пт: 08:30 – 17:30</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Київський фаховий коледж цифрових технологій та економіки</span>
+        <span>Задоя А. Д., гр. КН-41</span>
+      </div>
+    </div>
+  </footer>
+
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Повернутися вгору"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>
+  <div id="add-grade-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-grade-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="add-grade-title">Додати оцінку в журнал</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <form id="add-grade-form" novalidate>
+        <div class="form-group">
+          <label for="new-gr-student">ПІБ студента</label>
+          <input id="new-gr-student" class="input" type="text" list="students-datalist" placeholder="Оберіть зі списку або введіть ПІБ" required>
+          <datalist id="students-datalist"></datalist>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="new-gr-group">Група</label>
+            <select id="new-gr-group">
+              <option>КН-41</option><option>КН-31</option><option>ІПЗ-41</option><option>ФБС-31</option><option>ОБ-21</option><option>ПР-41</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-gr-score">Бал (0–100)</label>
+            <input id="new-gr-score" class="input" type="number" min="0" max="100" step="1" value="90" required>
+            <div class="live-ects-preview">ECTS: <span id="live-ects-badge" class="ects-badge ects-A">A</span></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="new-gr-discipline">Дисципліна</label>
+          <select id="new-gr-discipline">
+            <option>Веб-технології та веб-дизайн</option>
+            <option>Бази даних та SQL</option>
+            <option>Проєктування автоматизованих систем</option>
+            <option>Об'єктно-орієнтоване програмування</option>
+            <option>Операційні системи та мережі</option>
+            <option>Фінансова аналітика та банківська справа</option>
+            <option>Бухгалтерський облік і аудит</option>
+            <option>Господарське та трудове право</option>
+            <option>Юридична клініка (практикум)</option>
+            <option>Англійська мова за професійним спрямуванням</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="new-gr-work">Вид контролю</label>
+            <select id="new-gr-work">
+              <option>Екзамен</option><option>Практика</option><option>Лабораторна робота</option><option>Модульний контроль</option><option>Залік</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-gr-comment">Коментар (необов’язково)</label>
+            <input id="new-gr-comment" class="input" type="text" maxlength="200" placeholder="Наприклад: Захист проєкту">
+          </div>
+        </div>
+        <p id="new-gr-error" class="field-error"></p>
+        <div style="display:flex;justify-content:flex-end;gap:.65rem;margin-top:1.1rem;">
+          <button class="btn btn-outline btn-sm" type="button" data-close-modal>Скасувати</button>
+          <button class="btn btn-primary btn-sm" type="submit">Зберегти в БД</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="delete-grade-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-grade-title">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 id="delete-grade-title">Видалити запис оцінки?</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <p id="delete-grade-info" style="font-weight:600;color:var(--text-strong);margin-bottom:.5rem;"></p>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:0;">Дія синхронізується для всіх користувачів і автоматично зафіксується в журналі аудиту <code>audit_log</code>.</p>
+      <div style="display:flex;justify-content:flex-end;gap:.65rem;margin-top:1.25rem;">
+        <button class="btn btn-outline btn-sm" type="button" data-close-modal>Скасувати</button>
+        <button id="confirm-delete-grade" class="btn btn-danger-soft btn-sm" type="button">Видалити</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mat-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mat-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <small id="mat-modal-meta" style="color:var(--primary);font-weight:700;"></small>
+          <h3 id="mat-modal-title"></h3>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">×</button>
+      </div>
+      <p id="mat-modal-body"></p>
+      <p id="mat-modal-note" style="font-size:.86rem;color:var(--muted);">Лічильник переглядів синхронізується з базою даних коледжу.</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+        <button class="btn btn-primary btn-sm" type="button" data-close-modal>Закрити</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

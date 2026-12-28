@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Офіційний інформаційний портал «Мій коледж» Київський фаховий коледж цифрових технологій та економіки.">
+  <title>Головна — Мій коледж | Київський ФКЦТЕ</title>
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="На головну сторінку">
+        <img class="brand-logo" src="images/logo.svg" alt="Емблема Київського ФКЦТЕ" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-title">Київський ФКЦТЕ</span>
+          <span class="brand-sub">Мій коледж • Освітній портал</span>
+        </span>
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Головна навігація">
+        <a class="nav-link active" href="index.html">Головна</a>
+        <a class="nav-link" href="divisions/it-commission.html">ІТ-відділення</a>
+        <a class="nav-link" href="divisions/econ-commission.html">Економіка</a>
+        <a class="nav-link" href="divisions/law-commission.html">Право</a>
+        <a class="nav-link" href="divisions/student-life.html">Студжиття</a>
+        <a class="nav-link" href="contacts.html">Контакти</a>
+        <a class="btn btn-primary btn-sm nav-cta" href="portal.html">Кабінет АС</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Перемкнути тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <button id="burger-btn" class="icon-btn burger-btn" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SLIDER -->
+    <section class="hero-wrap">
+      <div class="container">
+        <div id="hero-slider" class="hero-slider" tabindex="0" aria-label="Слайдер основних переваг коледжу">
+          <div class="hero-slide active">
+            <img src="images/hero-campus.jpg" alt="Сучасний кампус Київського фахового коледжу цифрових технологій та економіки">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <span class="hero-badge">Вступ 2026–2027 • Київ</span>
+              <h1>Освіта, що відкриває шлях до сучасної кар’єри</h1>
+              <p>Київський фаховий коледж цифрових технологій та економіки (м. Київ) готує фахівців нового покоління у сфері ІТ, економіки, фінансів і права.</p>
+              <div class="hero-actions">
+                <a class="btn btn-accent" href="divisions/it-commission.html">Дослідити відділення</a>
+                <a class="btn btn-glass" href="portal.html">Електронний кабінет АС</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-slide">
+            <img src="images/hero-it-lab.jpg" alt="Комп’ютерна лабораторія ІТ-відділення коледжу">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <span class="hero-badge">Циклова комісія комп’ютерних наук</span>
+              <h1>Реальні ІТ-проєкти з перших курсів навчання</h1>
+              <p>HTML5, CSS3, JavaScript, реляційні бази даних MySQL, UML-моделювання та хмарна публікація — усе у форматі Project-Based Learning.</p>
+              <div class="hero-actions">
+                <a class="btn btn-accent" href="items/specialty-cs.html">Спеціальність 122</a>
+                <a class="btn btn-glass" href="items/it-labs.html">Наші лабораторії</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-slide">
+            <img src="images/hero-library.jpg" alt="Бібліотечно-медійний центр коледжу">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <span class="hero-badge">Кампус та інфраструктура</span>
+              <h1>Комфортний простір для навчання та розвитку</h1>
+              <p>Бібліотечно-медійний центр, Юридична клініка, Студентська рада, спортивна зала та наукові гуртки — усе в одному кампусі.</p>
+              <div class="hero-actions">
+                <a class="btn btn-accent" href="divisions/student-life.html">Студентське життя</a>
+                <a class="btn btn-glass" href="contacts.html">Зв’язатися з нами</a>
+              </div>
+            </div>
+          </div>
+
+          <button class="slider-arrow slider-prev" type="button" aria-label="Попередній слайд">‹</button>
+          <button class="slider-arrow slider-next" type="button" aria-label="Наступний слайд">›</button>
+          <div class="slider-dots" role="tablist" aria-label="Вибір слайду">
+            <button class="slider-dot active" type="button" role="tab" aria-selected="true" aria-label="Слайд 1"></button>
+            <button class="slider-dot" type="button" role="tab" aria-selected="false" aria-label="Слайд 2"></button>
+            <button class="slider-dot" type="button" role="tab" aria-selected="false" aria-label="Слайд 3"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI STRIP -->
+    <section class="kpi-strip" aria-label="Ключові показники коледжу">
+      <div class="container">
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <span class="kpi-value">4</span>
+            <span class="kpi-label">ключові структурні напрями</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-value">5</span>
+            <span class="kpi-label">циклових комісій та відділень</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-value">6</span>
+            <span class="kpi-label">актуальних спеціальностей</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-value" id="kpi-grades-count">18</span>
+            <span class="kpi-label">записів успішності в хмарній БД</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STRUCTURAL DIVISIONS -->
+    <section class="section" id="divisions">
+      <div class="container">
+        <div class="section-header center">
+          <span class="section-kicker">Структура коледжу</span>
+          <h2>Структурні елементи «Мого коледжу»</h2>
+          <p>Оберіть підрозділ або напрям, щоб перейти на окрему сторінку з детальним описом, підтипами спеціальностей, лабораторіями та ілюстраціями.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-media">
+              <img src="images/hero-it-lab.jpg" alt="Циклова комісія комп’ютерних наук">
+              <span class="card-tag">ІТ-відділення</span>
+            </div>
+            <div class="card-body">
+              <h3>ЦК комп’ютерних наук</h3>
+              <p>Підготовка за спеціальностями 122 та 121, сучасні комп’ютерні лабораторії, веб-дизайн, SQL-бази даних та інженерія програмного забезпечення.</p>
+              <div class="card-links-mini">
+                <a class="chip chip-primary" href="items/specialty-cs.html">122 КН</a>
+                <a class="chip chip-primary" href="items/specialty-se.html">121 ІПЗ</a>
+                <a class="chip" href="items/it-labs.html">Лабораторії</a>
+              </div>
+              <div class="card-footer">
+                <span style="font-size:.83rem;color:var(--muted);">Корп. 1, ауд. 304</span>
+                <a class="link-arrow" href="divisions/it-commission.html">Детальніше →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media">
+              <img src="images/econ-finance.jpg" alt="Циклова комісія економіки і підприємництва">
+              <span class="card-tag gold">Економіка</span>
+            </div>
+            <div class="card-body">
+              <h3>ЦК економіки і підприємництва</h3>
+              <p>Практико-орієнтована освіта у сфері фінансової аналітики, банківської справи, бухгалтерського обліку та цифрової звітності підприємств.</p>
+              <div class="card-links-mini">
+                <a class="chip chip-accent" href="items/specialty-finance.html">072 Фінанси</a>
+                <a class="chip chip-accent" href="items/specialty-accounting.html">071 Облік</a>
+              </div>
+              <div class="card-footer">
+                <span style="font-size:.83rem;color:var(--muted);">Корп. 1, ауд. 210</span>
+                <a class="link-arrow" href="divisions/econ-commission.html">Детальніше →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media">
+              <img src="images/law-clinic.jpg" alt="Циклова комісія правових і соціальних дисциплін">
+              <span class="card-tag">Право</span>
+            </div>
+            <div class="card-body">
+              <h3>ЦК правових і соціальних дисциплін</h3>
+              <p>Юридична освіта, тренінги у форматі модельних судових засідань, робота у діючій Юридичній клініці та семінари з ІТ-права.</p>
+              <div class="card-links-mini">
+                <a class="chip chip-primary" href="items/specialty-law.html">081 Право</a>
+                <a class="chip" href="items/legal-clinic.html">Юридична клініка</a>
+              </div>
+              <div class="card-footer">
+                <span style="font-size:.83rem;color:var(--muted);">Корп. 2, ауд. 105</span>
+                <a class="link-arrow" href="divisions/law-commission.html">Детальніше →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media">
+              <img src="images/student-life.jpg" alt="Студентське життя та інфраструктура">
+              <span class="card-tag gold">Кампус</span>
+            </div>
+            <div class="card-body">
+              <h3>Студентське життя та інфраструктура</h3>
+              <p>Студентська рада, бібліотечно-медійний центр із коворкінгом, спортивний зал, гурток робототехніки та англійський розмовний клуб.</p>
+              <div class="card-links-mini">
+                <a class="chip" href="items/student-council.html">Студрада</a>
+                <a class="chip" href="items/library-media.html">Бібліотека</a>
+                <a class="chip" href="items/clubs-sport.html">Гуртки і спорт</a>
+              </div>
+              <div class="card-footer">
+                <span style="font-size:.83rem;color:var(--muted);">Корп. 1 та спорткорпус</span>
+                <a class="link-arrow" href="divisions/student-life.html">Детальніше →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIGITAL ECOSYSTEM BANNER -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="showcase-banner">
+          <div>
+            <span class="hero-badge">Спільна хмарна база даних</span>
+            <h2>АС «Система управління студентською діяльністю»</h2>
+            <p>Єдиний онлайн-кабінет із синхронізацією у реальному часі через PostgreSQL: зміни в журналі оцінок і перегляди матеріалів одразу бачать усі користувачі з будь-якого пристрою.</p>
+            <a class="btn btn-accent" href="portal.html">Відкрити кабінет АС →</a>
+          </div>
+          <div class="showcase-features">
+            <div class="showcase-feat"><strong>Розклад занять</strong><span>Фільтрація за групою, днем тижня і типом пари</span></div>
+            <div class="showcase-feat"><strong>Журнал оцінок</strong><span>Автоматичний ECTS, розподіл та спільне збереження в БД</span></div>
+            <div class="showcase-feat"><strong>Навчальні матеріали</strong><span>Живий пошук, картки та спільний лічильник переглядів</span></div>
+            <div class="showcase-feat"><strong>База даних (3НФ)</strong><span>PostgreSQL, REST API, VIEW та журнал аудиту тригерів</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWS SECTION -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Події коледжу</span>
+          <h2>Останні новини та анонси</h2>
+          <p>Натисніть «Читати повністю», щоб відкрити детальну інформацію у модальному вікні.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-media">
+              <img src="images/hero-it-lab.jpg" alt="ІТ-хакатон Smart Campus 2026">
+              <span class="card-tag">15.12.2026</span>
+            </div>
+            <div class="card-body">
+              <h3>Зимовий ІТ-хакатон «Smart Campus 2026»</h3>
+              <p>Команди КН-41, КН-31 та ІПЗ-41 представили прототипи цифрових сервісів для коледжу.</p>
+              <div class="card-footer">
+                <span class="chip chip-primary">ЦК КН</span>
+                <button type="button" class="btn btn-sm btn-outline" data-news-key="hackathon">Читати повністю</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media">
+              <img src="images/hero-campus.jpg" alt="День відкритих дверей у коледжі">
+              <span class="card-tag gold">20.01.2027</span>
+            </div>
+            <div class="card-body">
+              <h3>День відкритих дверей для абітурієнтів</h3>
+              <p>Екскурсія навчальними корпусами, лабораторіями та знайомство з головами циклових комісій.</p>
+              <div class="card-footer">
+                <span class="chip chip-accent">Вступ</span>
+                <button type="button" class="btn btn-sm btn-outline" data-news-key="openday">Читати повністю</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media">
+              <img src="images/law-clinic.jpg" alt="Семінар із питань ІТ-права">
+              <span class="card-tag">09.12.2026</span>
+            </div>
+            <div class="card-body">
+              <h3>Відкрите засідання з питань ІТ-права</h3>
+              <p>Практичний розбір захисту персональних даних та авторського права на програмний код.</p>
+              <div class="card-footer">
+                <span class="chip chip-success">Право</span>
+                <button type="button" class="btn btn-sm btn-outline" data-news-key="lawforum">Читати повністю</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+            <img src="images/logo.svg" alt="Логотип коледжу" width="42" height="42">
+            <div>
+              <strong style="color:#fff;font-family:var(--font-head);display:block;">Київський ФКЦТЕ</strong>
+              <span style="font-size:.82rem;color:#94A3B8;">Освітній портал та цифрові сервіси</span>
+            </div>
+          </div>
+          <p style="font-size:.9rem;color:#94A3B8;margin-bottom:.75rem;">
+            Сучасна фахова передвища освіта у сфері інформаційних технологій, економіки, фінансів та права.
+          </p>
+        </div>
+        <div>
+          <h4>Структура коледжу</h4>
+          <ul>
+            <li><a href="divisions/it-commission.html">ЦК комп’ютерних наук</a></li>
+            <li><a href="divisions/econ-commission.html">ЦК економіки і підприємництва</a></li>
+            <li><a href="divisions/law-commission.html">ЦК правових дисциплін</a></li>
+            <li><a href="divisions/student-life.html">Студентське життя та інфраструктура</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Цифрові сервіси</h4>
+          <ul>
+            <li><a href="portal.html">Кабінет студента (АС)</a></li>
+            <li><a href="items/library-media.html">Бібліотека і медіацентр</a></li>
+            <li><a href="items/it-labs.html">Комп’ютерні лабораторії</a></li>
+            <li><a href="contacts.html">Приймальна комісія</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакти</h4>
+          <ul>
+            <li>м. Київ, вул. Політехнічна, 14Б</li>
+            <li><a href="tel:+380444909500">+38 (044) 236-48-10</a></li>
+            <li><a href="mailto:zadoya648@gmail.com">zadoya648@gmail.com</a></li>
+            <li>Пн–Пт: 08:30 – 17:30</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Київський фаховий коледж цифрових технологій та економіки</span>
+        <span>Задоя А. Д., гр. КН-41</span>
+      </div>
+    </div>
+  </footer>
+
+  <button id="scroll-top-btn" class="scroll-top-btn" type="button" aria-label="Повернутися вгору"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>
+  <div id="news-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="news-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <small id="news-modal-meta" style="color:var(--primary);font-weight:700;"></small>
+          <h3 id="news-modal-title"></h3>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити вікно">×</button>
+      </div>
+      <p id="news-modal-body" style="color:var(--text);"></p>
+      <div style="display:flex;justify-content:flex-end;margin-top:1.25rem;">
+        <button class="btn btn-primary btn-sm" type="button" data-close-modal>Зрозуміло</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
